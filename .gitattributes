@@ -1,0 +1,6 @@
+# Force line endings to Unix style for cross-platform compatibility
+* text=auto eol=lf
+
+# Terraform state files should not be tracked
+*.tfstate -text
+*.tfstate.* -text

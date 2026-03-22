@@ -1,0 +1,62 @@
+# =============================================================================
+# CloudCampusIQ - Terraform Variables Configuration
+# =============================================================================
+# Copy this file to terraform.tfvars and update values as needed:
+# cp terraform.tfvars.example terraform.tfvars
+# =============================================================================
+
+# AWS Configuration
+aws_region       = "us-east-1"
+environment      = "dev"  # dev, staging, prod
+
+# VPC Configuration
+vpc_cidr         = "10.0.0.0/16"
+
+# Subnet CIDRs (Public)
+public_subnet_1_cidr = "10.0.1.0/24"
+public_subnet_2_cidr = "10.0.2.0/24"
+
+# Subnet CIDRs (Private)
+private_subnet_1_cidr = "10.0.11.0/24"
+private_subnet_2_cidr = "10.0.12.0/24"
+
+# Subnet CIDRs (Database)
+database_subnet_1_cidr = "10.0.21.0/24"
+database_subnet_2_cidr = "10.0.22.0/24"
+
+# EC2 Configuration
+instance_type          = "t2.micro"           # Free tier eligible
+min_instance_count     = 1
+max_instance_count     = 3
+allowed_ssh_cidr       = "0.0.0.0/0"          # Change to your IP in production
+
+# S3 Bucket Configuration
+s3_bucket_name         = "cloudcampusiq-course-materials"
+
+# RDS Configuration
+db_instance_identifier = "cloudcampusiq-db"
+db_engine              = "mysql"
+db_instance_class      = "db.t3.micro"        # Free tier eligible
+allocated_storage      = 20
+db_username            = "cloudcampus_admin"  # Change in production
+db_password            = "ChangeThisPassword123!"  # Use AWS Secrets Manager in production
+
+# User Data Script - Apache/PHP installation
+user_data_script = <<-EOT
+#!/bin/bash
+yum update -y
+yum install -y httpd php php-pdo php-mysqlnd
+systemctl start httpd
+systemctl enable httpd
+cat > /var/www/html/index.php << 'EOF'
+<?php
+header('Content-Type: text/html; charset=utf-8');
+echo '<h1>CloudCampusIQ Student Portal</h1>';
+echo '<p>Welcome to the CloudCampusIQ learning platform!</p>';
+echo '<div style="margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 8px;">';
+echo '<strong>Server Information:</strong><br>';
+echo 'Instance ID: ' . file_get_contents("http://169.254.169.254/latest/meta-data/instance-id") . '<br>';
+echo '</div>';
+?>
+EOF
+EOT

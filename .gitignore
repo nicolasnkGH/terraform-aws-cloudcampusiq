@@ -1,0 +1,19 @@
+# Ignore binary/docx files from original assignment
+.docx
+.doc
+.pdf
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+*.plan
+
+# Editor directories
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
